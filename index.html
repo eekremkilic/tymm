@@ -151,6 +151,9 @@
           <label class="lbl">Varsa Diğer Notlar</label>
           <textarea id="gz_notlar" placeholder="Eklemek istediğiniz diğer notlar..."></textarea>
         </div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn" id="btnOpenGfGozlem" style="flex:1;background:#4285f4;color:#fff">Resmi Google Formu Aç</button>
+        </div>
       </div>
     </section>
 
@@ -249,6 +252,9 @@
       </div>
 
       <div id="gr_sorular_alani"></div>
+      <div class="card">
+        <button type="button" class="btn" id="btnOpenGfGorusme" style="width:100%;background:#4285f4;color:#fff">Resmi Google Formu Aç</button>
+      </div>
     </section>
 
     <!-- ===================== KAYITLI FORMLARIM ===================== -->
@@ -264,8 +270,9 @@
   <div class="bottom-bar" id="bottomBar">
     <div class="bottom-inner">
       <button type="button" class="btn btn-ghost" id="btnReset" title="Formu temizle">Temizle</button>
-      <button type="button" class="btn btn-save" id="btnSaveLocal">Cihaza Kaydet</button>
-      <button type="button" class="btn btn-primary" id="btnExport">Paylaş / İndir (.tymm.json)</button>
+      <button type="button" class="btn btn-save" id="btnSaveLocal">Kaydet</button>
+      <button type="button" class="btn" id="btnExportDocx" style="flex:1.4;background:#16a34a;color:#fff">Word (.docx)</button>
+      <button type="button" class="btn btn-primary" id="btnExport" style="flex:1.2">.json</button>
     </div>
   </div>
 
@@ -286,6 +293,7 @@
   </div>
 
 <script src="./data.js"></script>
+<script src="./docx_builder.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>

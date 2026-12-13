@@ -1,5 +1,5 @@
-const CACHE_NAME = 'tymm-form-v2.2';
-const ASSETS = ['./', './index.html', './style.css', './data.js', './app.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'tymm-form-v2.3';
+const ASSETS = ['./', './index.html', './style.css', './data.js', './docx_builder.js', './app.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));

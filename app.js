@@ -2,6 +2,19 @@ const LS_DRAFT = "tymm_mobil_draft_v2";
 const LS_SAVED = "tymm_mobil_saved_v2";
 const LS_PREFS = "tymm_mobil_prefs_v2";
 
+const GOOGLE_FORM_URLS = {
+  "Ders Gözlem Formu": {
+    "3": "https://docs.google.com/forms/d/e/1FAIpQLSf7tA6vWtbqv2cVChkIB77B7-JbdfoyiMHRK6wgiu6BFQwdVg/viewform",
+    "6": "https://docs.google.com/forms/d/e/1FAIpQLSevtRmxfTVQS6Om7n9z3jm6QddqTGJl8RbQd5VN1rFxPR5y1A/viewform",
+    "7": "https://docs.google.com/forms/d/e/1FAIpQLSdQnpps3ffsyk1CPHF2dkZd8r8esBVHIcPaP8zpSGahAK_pdw/viewform"
+  },
+  "Ünite Sonu Görüşme Formu": {
+    "3": "https://docs.google.com/forms/d/e/1FAIpQLSfcRSuaWAlpSc_DLBVdezijKoFd9vPCYopLbZjRuvlVizM0Mw/viewform",
+    "6": "https://docs.google.com/forms/d/e/1FAIpQLScN4ExQ0qF8cvTlyFGSgLoCFSGANsnCp9tZykaoDHGUs5YdlA/viewform",
+    "7": "https://docs.google.com/forms/d/e/1FAIpQLSfVMlrXFg1GYQNTEGo6lh_-yJ4_Uwfg42PGl3WwVNz2RzAmsA/viewform"
+  }
+};
+
 let aktifTab = "gozlem";
 let state = {
   gozlem: {
@@ -320,27 +333,19 @@ function buildPayload() {
   };
 }
 
-function payloadDosyaAdi(payload) {
+function payloadDosyaAdi(payload, ext = ".tymm.json") {
   const ogretmen = payload.form_turu === "Ders Gözlem Formu"
     ? payload.ust.ogretmen_adi
     : payload.ust["Görüşme Yapılan Öğretmenin Adı Soyadı"];
-  const ek = payload.form_turu === "Ders Gözlem Formu" ? "Ders_Gozlem" : "Unite_Gorusme";
-  return `${dosyaAdiSade(ogretmen || "TYMM")}_${ek}.tymm.json`;
+  const ek = payload.form_turu === "Ders Gözlem Formu" ? "Ders_Gozlem_Formu" : "Unite_Sonu_Gorusme_Formu";
+  return `${dosyaAdiSade(ogretmen || "TYMM")}_${ek}${ext}`;
 }
 
-async function exportPayload(payload) {
-  const dosyaAdi = payloadDosyaAdi(payload);
-  const icerik = JSON.stringify(payload, null, 2);
-  const blob = new Blob([icerik], { type: "application/json;charset=utf-8" });
-  const file = new File([blob], dosyaAdi, { type: "application/json" });
-
+async function shareOrDownload(blob, dosyaAdi, mime, shareText) {
+  const file = new File([blob], dosyaAdi, { type: mime });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({
-        title: dosyaAdi,
-        text: "TYMM Form Doldurucu dosyası (VeriAktarici_v2 ile açın)",
-        files: [file]
-      });
+      await navigator.share({ title: dosyaAdi, text: shareText, files: [file] });
       toast("Paylaşım penceresi açıldı.");
       return;
     } catch (err) {
@@ -356,6 +361,27 @@ async function exportPayload(payload) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
   toast(`İndirildi: ${dosyaAdi}`);
+}
+
+async function exportPayload(payload) {
+  const dosyaAdi = payloadDosyaAdi(payload, ".tymm.json");
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  await shareOrDownload(blob, dosyaAdi, "application/json", "TYMM Form dosyası (VeriAktarici_v2 ile açın)");
+}
+
+async function exportDocx(payload) {
+  const dosyaAdi = payloadDosyaAdi(payload, ".docx");
+  const bytes = window.TYMMDocx.buildBytes(payload);
+  const mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  const blob = new Blob([bytes], { type: mime });
+  await shareOrDownload(blob, dosyaAdi, mime, "TYMM Resmi Word Formu");
+}
+
+function openGoogleForm(payload) {
+  const sinif = payload.sinif || "3";
+  const map = GOOGLE_FORM_URLS[payload.form_turu] || GOOGLE_FORM_URLS["Ders Gözlem Formu"];
+  const url = map[sinif] || map["3"];
+  window.open(url, "_blank", "noopener");
 }
 
 function getSaved() {
@@ -406,7 +432,8 @@ function renderSavedList() {
       </div>
       <div class="saved-actions">
         <button type="button" class="btn-sm" style="background:#e8f0fe;color:#1443ad" data-open="${item.id}">Aç</button>
-        <button type="button" class="btn-sm" style="background:#dcfce7;color:#15803d" data-share="${item.id}">Paylaş</button>
+        <button type="button" class="btn-sm" style="background:#dcfce7;color:#15803d" data-docx="${item.id}">Word</button>
+        <button type="button" class="btn-sm" style="background:#e0f2fe;color:#0369a1" data-share="${item.id}">JSON</button>
         <button type="button" class="btn-sm" style="background:#fee2e2;color:#b91c1c" data-del="${item.id}">Sil</button>
       </div>
     `;
@@ -511,6 +538,13 @@ function bindEvents() {
       return;
     }
 
+    const docxId = e.target.dataset.docx;
+    if (docxId) {
+      const item = getSaved().find((x) => String(x.id) === docxId);
+      if (item) exportDocx(item.payload);
+      return;
+    }
+
     const shareId = e.target.dataset.share;
     if (shareId) {
       const item = getSaved().find((x) => String(x.id) === shareId);
@@ -541,8 +575,17 @@ function bindEvents() {
   });
 
   document.getElementById("btnSaveLocal").addEventListener("click", saveToDeviceList);
+  document.getElementById("btnExportDocx").addEventListener("click", () => {
+    exportDocx(buildPayload());
+  });
   document.getElementById("btnExport").addEventListener("click", () => {
     exportPayload(buildPayload());
+  });
+  document.getElementById("btnOpenGfGozlem").addEventListener("click", () => {
+    openGoogleForm(buildPayload());
+  });
+  document.getElementById("btnOpenGfGorusme").addEventListener("click", () => {
+    openGoogleForm(buildPayload());
   });
   document.getElementById("btnReset").addEventListener("click", () => {
     if (!confirm("Aktif form temizlensin mi? (Gözlemci adı ve okul bilgisi korunur.)")) return;
