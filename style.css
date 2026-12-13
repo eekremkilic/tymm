@@ -375,3 +375,23 @@
     .ios-modal h3 { margin: 0 0 10px; font-size: 1rem; color: var(--primary-dark); }
     .ios-modal ol { margin: 0 0 14px; padding-left: 20px; font-size: 0.9rem; color: #1e293b; }
     .ios-modal li { margin-bottom: 6px; }
+    .sys-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #edf2f9;
+    }
+    .sys-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+    .sys-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .btn-gf { flex: 1 1 160px; background: #2563eb; color: #fff; }
+    .btn-meb { flex: 1 1 140px; background: #dc2626; color: #fff; }
+    .btn-bm { width: 100%; background: #f1f5f9; color: #1e293b; border: 1.5px dashed #94a3b8; font-size: 0.85rem; }

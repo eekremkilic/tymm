@@ -151,8 +151,14 @@
           <label class="lbl">Varsa Diğer Notlar</label>
           <textarea id="gz_notlar" placeholder="Eklemek istediğiniz diğer notlar..."></textarea>
         </div>
-        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn" id="btnOpenGfGozlem" style="flex:1;background:#4285f4;color:#fff">Resmi Google Formu Aç</button>
+        <div class="sys-box">
+          <div class="sys-title">Telefondan Sisteme Aktar</div>
+          <div class="sys-actions">
+            <button type="button" class="btn btn-gf" id="btnOpenGfGozlem">Google Formu Dolu Aç</button>
+            <button type="button" class="btn btn-meb" id="btnOpenMebGozlem">MEBBİS'i Aç</button>
+          </div>
+          <button type="button" class="btn btn-bm" id="btnShowBmGozlem">Otomatik Doldurucu Kısayolu Kur (1 Kez)</button>
+          <p class="hint">Google Form 1. sayfası otomatik dolu açılır; sonraki sayfalar ve MEBBİS için 1 kez kısayol kurmanız yeterlidir. Şifre alınmaz, Gönder/Kaydet'e basılmaz.</p>
         </div>
       </div>
     </section>
@@ -253,7 +259,15 @@
 
       <div id="gr_sorular_alani"></div>
       <div class="card">
-        <button type="button" class="btn" id="btnOpenGfGorusme" style="width:100%;background:#4285f4;color:#fff">Resmi Google Formu Aç</button>
+        <div class="sys-box" style="margin-top:0;padding-top:0;border-top:0">
+          <div class="sys-title">Telefondan Sisteme Aktar</div>
+          <div class="sys-actions">
+            <button type="button" class="btn btn-gf" id="btnOpenGfGorusme">Google Formu Dolu Aç</button>
+            <button type="button" class="btn btn-meb" id="btnOpenMebGorusme">MEBBİS'i Aç</button>
+          </div>
+          <button type="button" class="btn btn-bm" id="btnShowBmGorusme">Otomatik Doldurucu Kısayolu Kur (1 Kez)</button>
+          <p class="hint">Google Form 1. sayfası otomatik dolu açılır; sonraki sayfalar ve MEBBİS için 1 kez kısayol kurmanız yeterlidir. Şifre alınmaz, Gönder/Kaydet'e basılmaz.</p>
+        </div>
       </div>
     </section>
 
@@ -292,8 +306,43 @@
     </div>
   </div>
 
+  <div class="ios-modal-bg hidden" id="bmModal">
+    <div class="ios-modal" style="max-height:88vh;overflow-y:auto">
+      <h3>TYMM Otomatik Doldurma Kısayolu (Google Form + MEBBİS)</h3>
+      <p style="font-size:0.84rem;color:#475569;margin:0 0 10px">
+        Şifreniz hiçbir siteye girilmez; MEBBİS'e veya Google Form'a kendi hesabınızla girip bu yer imine dokunduğunuzda tüm kutular otomatik dolar (<b>Kaydet/Gönder'e asla basılmaz</b>).
+      </p>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary" style="flex:1" id="btnCopyBm">1. Kısayol Kodunu Kopyala</button>
+        <a id="bmDragLink" href="#" class="btn" style="background:#0f766e;color:#fff;text-decoration:none;font-size:0.84rem" title="Bilgisayarda yer imleri çubuğuna sürükleyin">TYMM Doldur (PC Sürükle)</a>
+      </div>
+      <div style="font-size:0.84rem;color:#1e293b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:10px">
+        <b>Android Chrome'da 1 Kez Kurulum:</b>
+        <ol style="margin:6px 0 0;padding-left:18px">
+          <li>Yukarıdaki <b>Kısayol Kodunu Kopyala</b> butonuna basın.</li>
+          <li>Chrome menüsünden (⋮) <b>Yıldız (Yer imlerine ekle)</b> → <b>Düzenle</b> seçin.</li>
+          <li>Adına <code>TYMM Doldur</code> yazın, URL kutusunu silip kopyaladığınız kodu yapıştırın ve kaydedin.</li>
+        </ol>
+        <b style="display:block;margin-top:8px">iPhone / iPad Safari'de 1 Kez Kurulum:</b>
+        <ol style="margin:6px 0 0;padding-left:18px">
+          <li>Yukarıdaki <b>Kısayol Kodunu Kopyala</b> butonuna basın.</li>
+          <li>Paylaş (↑) → <b>Yer İmi Ekle</b> → Adına <code>TYMM Doldur</code> yazıp kaydedin.</li>
+          <li>Yer İmleri simgesi (📖) → <b>Düzenle</b> → <code>TYMM Doldur</code>'a dokunup URL kısmına kopyaladığınız kodu yapıştırın.</li>
+        </ol>
+        <b style="display:block;margin-top:8px">Kullanımı (Her Formda):</b>
+        <ol style="margin:6px 0 0;padding-left:18px">
+          <li>Bu uygulamada <b>MEBBİS'i Aç</b> veya <b>Google Formu Dolu Aç</b> butonuna basın (cevaplar otomatik panoya kopyalanır).</li>
+          <li>Açılan resmi MEBBİS/Google Form sayfasında kendi hesabınızla girip formu açın.</li>
+          <li>Android'de adres çubuğuna <code>TYMM</code> yazıp çıkan <b>★ TYMM Doldur</b>'a (iPhone'da Yer İmleri'nden <b>TYMM Doldur</b>'a) dokunun!</li>
+        </ol>
+      </div>
+      <button type="button" class="btn btn-ghost" style="width:100%" id="btnCloseBm">Kapat</button>
+    </div>
+  </div>
+
 <script src="./data.js"></script>
 <script src="./docx_builder.js"></script>
+<script src="./autofill_bookmarklet.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>

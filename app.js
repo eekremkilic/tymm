@@ -377,11 +377,44 @@ async function exportDocx(payload) {
   await shareOrDownload(blob, dosyaAdi, mime, "TYMM Resmi Word Formu");
 }
 
-function openGoogleForm(payload) {
-  const sinif = payload.sinif || "3";
-  const map = GOOGLE_FORM_URLS[payload.form_turu] || GOOGLE_FORM_URLS["Ders Gözlem Formu"];
-  const url = map[sinif] || map["3"];
+async function copyTextSafe(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {}
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function openGoogleForm(payload) {
+  const encoded = window.TYMMAutoFill.encodePayload(payload);
+  await copyTextSafe(encoded);
+  const url = window.TYMMAutoFill.buildPrefilledGoogleFormUrl(payload);
+  toast("1. sayfa dolu açılıyor! Sonraki sayfalar için yer iminden 'TYMM Doldur'u çalıştırın.");
   window.open(url, "_blank", "noopener");
+}
+
+async function openMebbis(payload) {
+  const encoded = window.TYMMAutoFill.encodePayload(payload);
+  const copied = await copyTextSafe(encoded);
+  toast(copied
+    ? "MEBBİS verisi kopyalandı! Giriş yapıp formu açınca yer iminden 'TYMM Doldur'u çalıştırın."
+    : "MEBBİS açılıyor. Kısayol çalıştırıldığında veriyi yapıştırabilirsiniz.");
+  window.open(window.TYMMAutoFill.MEB_URL, "_blank", "noopener");
 }
 
 function getSaved() {
@@ -586,6 +619,30 @@ function bindEvents() {
   });
   document.getElementById("btnOpenGfGorusme").addEventListener("click", () => {
     openGoogleForm(buildPayload());
+  });
+  document.getElementById("btnOpenMebGozlem").addEventListener("click", () => {
+    openMebbis(buildPayload());
+  });
+  document.getElementById("btnOpenMebGorusme").addEventListener("click", () => {
+    openMebbis(buildPayload());
+  });
+
+  const bmModal = document.getElementById("bmModal");
+  const bmDragLink = document.getElementById("bmDragLink");
+  const bmCode = window.TYMMAutoFill.buildBookmarkletCode();
+  bmDragLink.setAttribute("href", bmCode);
+  bmDragLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    toast("Bu bağlantıyı tarayıcının Yer İmleri çubuğuna sürükleyin veya 'Kısayol Kodunu Kopyala'ya basın.");
+  });
+  function openBmModal() { bmModal.classList.remove("hidden"); }
+  document.getElementById("btnShowBmGozlem").addEventListener("click", openBmModal);
+  document.getElementById("btnShowBmGorusme").addEventListener("click", openBmModal);
+  document.getElementById("btnCloseBm").addEventListener("click", () => bmModal.classList.add("hidden"));
+  bmModal.addEventListener("click", (e) => { if (e.target === bmModal) bmModal.classList.add("hidden"); });
+  document.getElementById("btnCopyBm").addEventListener("click", async () => {
+    const ok = await copyTextSafe(bmCode);
+    toast(ok ? "Kısayol kodu kopyalandı! Şimdi yer imi URL kısmına yapıştırın." : "Kopyalanamadı, tekrar deneyin.");
   });
   document.getElementById("btnReset").addEventListener("click", () => {
     if (!confirm("Aktif form temizlensin mi? (Gözlemci adı ve okul bilgisi korunur.)")) return;
