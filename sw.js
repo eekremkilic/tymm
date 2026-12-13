@@ -1,7 +1,6 @@
-const CACHE_NAME = 'tymm-form-v2.7';
+const CACHE_NAME = 'tymm-form-v2.8';
 const ASSETS = [
   './',
-  './index.html',
   './style.css',
   './data.js',
   './katalog_loader.js',
@@ -14,6 +13,15 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png'
 ];
+
+function cleanResponse(res) {
+  if (!res || !res.redirected) return res;
+  return new Response(res.body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers: res.headers
+  });
+}
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -39,25 +47,24 @@ self.addEventListener('fetch', (e) => {
 
   if (e.request.mode === 'navigate') {
     e.respondWith(
-      fetch(new Request('./index.html', { cache: 'no-cache' }))
-        .then((res) => {
+      fetch(new Request('./', { cache: 'no-cache' }))
+        .then((raw) => {
+          const res = cleanResponse(raw);
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy)).catch(() => {});
+            caches.open(CACHE_NAME).then((c) => c.put('./', copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() =>
-          caches.match('./index.html', { ignoreSearch: true })
-            .then((r) => r || caches.match('./', { ignoreSearch: true }))
-        )
+        .catch(() => caches.match('./', { ignoreSearch: true }))
     );
     return;
   }
 
   e.respondWith(
     fetch(e.request)
-      .then((res) => {
+      .then((raw) => {
+        const res = cleanResponse(raw);
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
