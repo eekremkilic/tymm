@@ -167,6 +167,26 @@
 
     <!-- ===================== ÜNİTE SONU GÖRÜŞME FORMU ===================== -->
     <section id="tab-gorusme" class="hidden">
+      <div class="card dikte-card">
+        <div class="card-title">
+          <span>Ses / Video Kaydından Otomatik Dikte (Gemini)</span>
+          <span style="font-size:0.74rem;color:#0f766e;font-weight:700">Ücretsiz • Kendi Gmail'iniz</span>
+        </div>
+        <p class="hint" style="margin:0 0 10px;color:#334155">
+          1) Aşağıdaki butonla resmi dikte komutunu kopyalayıp Gemini'yi açın; ses/video kaydınızı <b>+ → Dosya yükle</b> ile ekleyip yapıştırın ve gönderin.<br>
+          2) Gemini'nin cevabını kopyalayıp buraya dönün ve <b>Panodan Forma Aktar</b>'a basın — tüm 47 soru otomatik dolar!
+        </p>
+        <div class="sys-actions">
+          <button type="button" class="btn btn-gemini" id="btnDikteGemini">1. Komutu Kopyala &amp; Gemini'yi Aç</button>
+          <button type="button" class="btn btn-dikte-import" id="btnDiktePano">2. Panodan Forma Aktar</button>
+        </div>
+        <details id="diktePasteDetails" style="margin-top:8px">
+          <summary style="font-size:0.82rem;font-weight:600;color:#475569;cursor:pointer">Pano izni yoksa Gemini cevabını buraya yapıştırın ▾</summary>
+          <textarea id="diktePasteBox" style="margin-top:6px;min-height:90px;font-size:0.82rem" placeholder="Gemini'nin oluşturduğu dikte metnini buraya yapıştırın..."></textarea>
+          <button type="button" class="btn btn-primary" id="btnDikteMetinAktar" style="width:100%;margin-top:6px">Yapıştırılan Dikteyi Forma Aktar</button>
+        </details>
+      </div>
+
       <div class="card">
         <div class="card-title">
           <span>Görüşme Üst Bilgileri</span>
@@ -371,6 +391,7 @@
 
 <script src="./data.js"></script>
 <script src="./katalog_loader.js"></script>
+<script src="./dikte_helper.js"></script>
 <script src="./docx_builder.js"></script>
 <script src="./autofill_bookmarklet.js"></script>
 <script src="./app.js"></script>

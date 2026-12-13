@@ -765,6 +765,61 @@ function bindEvents() {
     toast("Varsayılan 3. sınıf kataloğuna dönüldü.");
   });
 
+  // Ses/Video Kaydından Gemini Dikte aktarımı
+  function dikteMetniniUygula(raw) {
+    if (!raw || raw.trim().length < 40) {
+      toast("Geçerli bir Gemini dikte metni bulunamadı.");
+      return false;
+    }
+    const res = window.TYMMDikte.parseDikteMetni(raw);
+    if (!res.cevapSay && !res.ustSay) {
+      toast("Metinde TYMM görüşme sorusu eşleşmedi. Gemini cevabının tamamını kopyaladığınızdan emin olun.");
+      return false;
+    }
+    for (const [k, v] of Object.entries(res.ust)) {
+      if (v) state.gorusme.ust[k] = v;
+    }
+    for (const [id, v] of Object.entries(res.cevaplar)) {
+      if (v) state.gorusme.cevaplar[id] = v;
+    }
+    saveDraft();
+    syncUI();
+    toast(`Dikte aktarıldı: ${res.cevapSay} soru ve ${res.ustSay} üst bilgi dolduruldu!`);
+    return true;
+  }
+
+  document.getElementById("btnDikteGemini").addEventListener("click", async () => {
+    const ok = await copyTextSafe(window.TYMMDikte.DIKTE_ISTEMI);
+    toast(ok
+      ? "Dikte komutu kopyalandı! Gemini açılıyor: ses kaydını ekleyip yapıştırın ve gönderin."
+      : "Gemini açılıyor. Komutu yapıştırıp ses kaydını ekleyin.");
+    window.open(window.TYMMDikte.URL_GEMINI, "_blank", "noopener");
+  });
+
+  document.getElementById("btnDiktePano").addEventListener("click", async () => {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      try {
+        const txt = await navigator.clipboard.readText();
+        if (txt && txt.trim().length >= 40) {
+          if (dikteMetniniUygula(txt)) return;
+        }
+      } catch (e) {}
+    }
+    const det = document.getElementById("diktePasteDetails");
+    det.open = true;
+    const box = document.getElementById("diktePasteBox");
+    box.focus();
+    toast("Gemini cevabını aşağıdaki kutuya yapıştırıp 'Yapıştırılan Dikteyi Forma Aktar'a basın.");
+  });
+
+  document.getElementById("btnDikteMetinAktar").addEventListener("click", () => {
+    const box = document.getElementById("diktePasteBox");
+    if (dikteMetniniUygula(box.value)) {
+      box.value = "";
+      document.getElementById("diktePasteDetails").open = false;
+    }
+  });
+
   // Ders gözlem üst alanlar
   ["gozlemci","okul_adi","ogretmen_adi","unite","cikti_no","tarih_bas","tarih_bit","ders_saati","ayrilan_saat"].forEach((k) => {
     document.getElementById("gz_" + k).addEventListener("input", (e) => {

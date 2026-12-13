@@ -425,3 +425,9 @@
     }
     .k-ok { color: #15803d; font-weight: 700; }
     .k-empty { color: #94a3b8; font-weight: 600; }
+    .dikte-card {
+      background: linear-gradient(135deg, #f5f3ff, #eff6ff);
+      border-color: #c4b5fd;
+    }
+    .btn-gemini { flex: 1 1 170px; background: #4f46e5; color: #fff; font-size: 0.86rem; }
+    .btn-dikte-import { flex: 1 1 150px; background: #15803d; color: #fff; font-size: 0.86rem; }
