@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a56db">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TYMM Form">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>TYMM Fen Bilimleri Mobil Form Doldurucu</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <h1>TYMM Fen Mobil Form</h1>
+      <span class="badge" id="statusBadge">0 / 24</span>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="gozlem">Ders Gözlem</button>
+      <button class="tab-btn" data-tab="gorusme">Ünite Görüşme</button>
+      <button class="tab-btn" data-tab="kayitlar">Kayıtlarım (<span id="savedCount">0</span>)</button>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  </header>
+
+  <main>
+    <div class="install-banner hidden" id="installBanner">
+      <div>
+        <div class="install-banner-text">Uygulamayı Ana Ekrana Ekle</div>
+        <div class="install-banner-sub">İnternetsiz ve tek dokunuşla açmak için</div>
+      </div>
+      <button type="button" class="btn-install" id="btnInstall">+ Ana Ekrana Ekle</button>
+    </div>
+
+    <!-- ===================== DERS GÖZLEM FORMU ===================== -->
+    <section id="tab-gozlem">
+      <div class="card">
+        <div class="card-title">
+          <span>a. Araştırmacı Öğretmen Bilgileri</span>
+          <span style="font-size:0.75rem;color:#64748b;font-weight:500">Otomatik kaydedilir</span>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="lbl">Formu Dolduran (Gözlemci) Adı</label>
+            <input type="text" id="gz_gozlemci" placeholder="Google Formdaki listede yazdığı gibi">
+          </div>
+          <div class="field">
+            <label class="lbl">1. Gözlem Yaptığınız Okul Adı</label>
+            <input type="text" id="gz_okul_adi" placeholder="Ör: Mustafa Kutlu İlkokulu">
+          </div>
+          <div class="field">
+            <label class="lbl">2. Gözlem Yaptığınız Öğretmenin Adı-Soyadı</label>
+            <input type="text" id="gz_ogretmen_adi" placeholder="Ör: Mahmut Karayiğit">
+          </div>
+          <div class="field">
+            <label class="lbl">3. Sınıf Seviyesi</label>
+            <div class="pill-group" data-radio="gz_sinif">
+              <button type="button" class="pill" data-val="3">3. Sınıf</button>
+              <button type="button" class="pill" data-val="6">6. Sınıf</button>
+              <button type="button" class="pill" data-val="7">7. Sınıf</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">4. Gözlem Yaptığınız Ünite Adı</label>
+            <input type="text" id="gz_unite" placeholder="Ör: BİLİMSEL KEŞİF YOLCULUĞU">
+          </div>
+          <div class="field">
+            <label class="lbl">5. Öğrenme Çıktısı Numarası</label>
+            <input type="text" id="gz_cikti_no" placeholder="Ör: 3.1.2">
+          </div>
+          <div class="field">
+            <label class="lbl">6a. Gözlem Başlangıç Tarihi</label>
+            <input type="date" id="gz_tarih_bas">
+          </div>
+          <div class="field">
+            <label class="lbl">6b. Gözlem Bitiş Tarihi</label>
+            <input type="date" id="gz_tarih_bit">
+          </div>
+          <div class="field">
+            <label class="lbl">7. Gözlem Yapılan Ders Saati</label>
+            <input type="text" id="gz_ders_saati" inputmode="decimal" placeholder="Ör: 1,5 veya 2">
+          </div>
+          <div class="field">
+            <label class="lbl">8. Öğrenme Çıktısına Ayrılan Ders Saati</label>
+            <input type="text" id="gz_ayrilan_saat" inputmode="decimal" placeholder="Ör: 4">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>b. Katılımcı Öğretmen Bilgileri</span></div>
+        <div class="field">
+          <label class="lbl">1. Gözlenen Öğretmenin Mesleki Kıdemi</label>
+          <div class="pill-group" data-radio="gz_kidem">
+            <button type="button" class="pill" data-val="1-10 yıl">1-10 yıl</button>
+            <button type="button" class="pill" data-val="11-20 yıl">11-20 yıl</button>
+            <button type="button" class="pill" data-val="21 yıl ve üzeri">21 yıl ve üzeri</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">2. Okulun Bulunduğu Bölge</label>
+          <div class="pill-group" data-radio="gz_bolge">
+            <button type="button" class="pill" data-val="İl merkezi/Merkez İlçe">İl merkezi / Merkez İlçe</button>
+            <button type="button" class="pill" data-val="İlçe Merkezi">İlçe Merkezi</button>
+            <button type="button" class="pill" data-val="Kırsal/Dezavantajlı">Kırsal / Dezavantajlı</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">3. Görev Yaptığı Okul Türü</label>
+          <div class="pill-group" data-radio="gz_okul_turu">
+            <button type="button" class="pill" data-val="İlkokul">İlkokul</button>
+            <button type="button" class="pill" data-val="Ortaokul">Ortaokul</button>
+            <button type="button" class="pill" data-val="İmam Hatip O.O.">İmam Hatip O.O.</button>
+            <button type="button" class="pill" data-val="Proje okulu">Proje Okulu</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">4. TYMM Hakkında Eğitim Aldı mı?</label>
+          <div class="pill-group" data-radio="gz_egitim">
+            <button type="button" class="pill" data-val="Evet">Evet</button>
+            <button type="button" class="pill" data-val="Hayır">Hayır</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">5. TYMM Eğitimini Kimden Aldınız?</label>
+          <div class="pill-group" data-radio="gz_egitim_kimden">
+            <button type="button" class="pill" data-val="Eğitici eğitmeni">Eğitici eğitmeni</button>
+            <button type="button" class="pill" data-val="İl formatörleri">İl formatörleri</button>
+            <button type="button" class="pill" data-val="Öğretmen Bilişim Ağı (ÖBA)">ÖBA</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="gz_maddeler_alani"></div>
+
+      <div class="card">
+        <div class="card-title"><span>Gözlemci Yorumu ve Notlar</span></div>
+        <div class="field">
+          <label class="lbl">Gözlemci Yorumu (Anekdot Kaydı)</label>
+          <textarea id="gz_yorum" placeholder="Gözlem sürecine ilişkin anekdot ve değerlendirmeleriniz..."></textarea>
+        </div>
+        <div class="field">
+          <label class="lbl">Okul Temelli Planlama Kapsamında Yapılan Faaliyetler</label>
+          <textarea id="gz_otp" placeholder="Araştırma, gözlem, sosyal etkinlik, proje vb. (yoksa boş bırakın)"></textarea>
+        </div>
+        <div class="field">
+          <label class="lbl">Varsa Diğer Notlar</label>
+          <textarea id="gz_notlar" placeholder="Eklemek istediğiniz diğer notlar..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ÜNİTE SONU GÖRÜŞME FORMU ===================== -->
+    <section id="tab-gorusme" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>Görüşme Üst Bilgileri</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="lbl">Görüşme Tarihi</label>
+            <input type="date" id="gr_tarih">
+          </div>
+          <div class="field">
+            <label class="lbl">Görüşme Başlangıç Saati</label>
+            <input type="time" id="gr_saat_bas">
+          </div>
+          <div class="field">
+            <label class="lbl">Görüşme Bitiş Saati</label>
+            <input type="time" id="gr_saat_bit">
+          </div>
+          <div class="field">
+            <label class="lbl">Görüşme Yapan (Formu Dolduran) Görevli Öğretmen Adı</label>
+            <input type="text" id="gr_gozlemci" placeholder="Google Formdaki listede yazdığı gibi">
+          </div>
+          <div class="field">
+            <label class="lbl">Görüşme Yapılan İl</label>
+            <input type="text" id="gr_il" placeholder="Ör: Ankara">
+          </div>
+          <div class="field">
+            <label class="lbl">Görüşme Yapılan Okul Adı</label>
+            <input type="text" id="gr_okul_adi" placeholder="İl - İlçe - Okul Adı">
+          </div>
+          <div class="field">
+            <label class="lbl">Görüşme Yapılan Öğretmenin Adı Soyadı</label>
+            <input type="text" id="gr_ogretmen_adi" placeholder="Ör: Mahmut Karayiğit">
+          </div>
+          <div class="field">
+            <label class="lbl">Görev Yaptığınız Sınıf Seviyesi</label>
+            <div class="pill-group" data-radio="gr_sinif">
+              <button type="button" class="pill" data-val="3. Sınıf">3. Sınıf</button>
+              <button type="button" class="pill" data-val="6. Sınıf">6. Sınıf</button>
+              <button type="button" class="pill" data-val="7. Sınıf">7. Sınıf</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">Görüşme Yapılan Ünite Adı</label>
+            <input type="text" id="gr_unite" placeholder="Ör: 3.2 Canlılar Dünyasına Yolculuk">
+          </div>
+          <div class="field">
+            <label class="lbl">Öğretmenin Mesleki Kıdemi</label>
+            <div class="pill-group" data-radio="gr_kidem">
+              <button type="button" class="pill" data-val="1-10 yıl">1-10 yıl</button>
+              <button type="button" class="pill" data-val="11-20 yıl">11-20 yıl</button>
+              <button type="button" class="pill" data-val="21 yıl ve üzeri">21 yıl ve üzeri</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">Okulun Bulunduğu Bölge</label>
+            <div class="pill-group" data-radio="gr_bolge">
+              <button type="button" class="pill" data-val="Merkezi">Merkezi</button>
+              <button type="button" class="pill" data-val="Kırsal/Dezavantajlı">Kırsal / Dezavantajlı</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">Okul Türü</label>
+            <div class="pill-group" data-radio="gr_okul_turu">
+              <button type="button" class="pill" data-val="İlkokulu">İlkokul</button>
+              <button type="button" class="pill" data-val="Ortaokul">Ortaokul</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">Okulun Hizmet Bölgesi</label>
+            <input type="text" id="gr_hizmet_bolge" inputmode="numeric" placeholder="Ör: 1">
+          </div>
+          <div class="field">
+            <label class="lbl">Okulun Hizmet Alanı</label>
+            <input type="text" id="gr_hizmet_alan" inputmode="numeric" placeholder="Ör: 2">
+          </div>
+          <div class="field">
+            <label class="lbl">TYMM Hakkında Eğitim Aldı mı?</label>
+            <div class="pill-group" data-radio="gr_egitim">
+              <button type="button" class="pill" data-val="Evet">Evet</button>
+              <button type="button" class="pill" data-val="Hayır">Hayır</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">TYMM Eğitimini Kimden Aldı?</label>
+            <div class="pill-group" data-radio="gr_egitim_kimden">
+              <button type="button" class="pill" data-val="Eğitici eğitmeni">Eğitici eğitmeni</button>
+              <button type="button" class="pill" data-val="İl formatörleri">İl formatörleri</button>
+              <button type="button" class="pill" data-val="Öğretmen Bilişim Ağı (ÖBA)">ÖBA</button>
+            </div>
+          </div>
+        </div>
+        <p class="hint">İpucu: Yanıt kutularına dokunup telefon klavyesindeki mikrofonla konuşarak hızlıca yazabilirsiniz.</p>
+      </div>
+
+      <div id="gr_sorular_alani"></div>
+    </section>
+
+    <!-- ===================== KAYITLI FORMLARIM ===================== -->
+    <section id="tab-kayitlar" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>Bu Cihazda Kayıtlı Formlar</span></div>
+        <div id="savedList"></div>
+        <p class="hint" style="margin-top:10px">Tüm kayıtlar yalnızca bu telefon/tabletin belleğinde saklanır; internette hiçbir sunucuya gönderilmez.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="bottom-bar" id="bottomBar">
+    <div class="bottom-inner">
+      <button type="button" class="btn btn-ghost" id="btnReset" title="Formu temizle">Temizle</button>
+      <button type="button" class="btn btn-save" id="btnSaveLocal">Cihaza Kaydet</button>
+      <button type="button" class="btn btn-primary" id="btnExport">Paylaş / İndir (.tymm.json)</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="ios-modal-bg hidden" id="iosModal">
+    <div class="ios-modal">
+      <h3>iPhone / iPad Ana Ekrana Ekleme</h3>
+      <ol>
+        <li>Safari alt menüdeki <b>Paylaş (↑)</b> simgesine dokunun.</li>
+        <li>Aşağı kaydırıp <b>"Ana Ekrana Ekle"</b> seçeneğine dokunun.</li>
+        <li>Sağ üstten <b>"Ekle"</b> diyerek tamamlayın.</li>
+      </ol>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn btn-primary" style="flex:1" id="btnIosDone">Anladım / Ekledim</button>
+      </div>
+    </div>
+  </div>
+
+<script src="./data.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
