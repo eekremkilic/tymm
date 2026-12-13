@@ -16,6 +16,7 @@ const GOOGLE_FORM_URLS = {
 };
 
 let aktifTab = "gozlem";
+let katalog = window.TYMMKatalog.loadCatalog();
 let state = {
   gozlem: {
     ust: {},
@@ -162,7 +163,155 @@ function loadDraft() {
   } catch (e) {}
 }
 
+function _normTr(s) {
+  return String(s || "").replace(/I/g, "ı").replace(/İ/g, "i").toLowerCase().trim();
+}
+
+function _uniteEslestirKatalog(val, uniteler) {
+  const v = _normTr(val);
+  if (!v || !uniteler.length) return null;
+  const vAd = v.replace(/^\s*(?:\d+\s*\.?\s*ünite\s*[:\-–.]?\s*|ünite\s*\d+\s*[:\-–.]?\s*|\d+\.\d+\.?\s*[:\-–.]?\s*|\d+\s*[:\-–.]\s*)/, "").trim();
+  for (const u of uniteler) {
+    const lbl = window.TYMMKatalog.uniteBicimle(u);
+    if (_normTr(lbl) === v || (vAd && _normTr(u.ad) === vAd)) return u;
+  }
+  const mNo = v.match(/^(?:(\d+)\s*\.?\s*ünite|ünite\s*(\d+)|\d+\.(\d+))/);
+  if (mNo) {
+    const no = parseInt(mNo[1] || mNo[2] || mNo[3], 10);
+    const hit = uniteler.find((u) => u.no === no);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function _ciktiEslestirListe(val, liste) {
+  const d = String(val || "").replace(/\D/g, "");
+  if (!d) return null;
+  return liste.find((c) => c.replace(/\D/g, "") === d) || null;
+}
+
+function renderKatalogStatus() {
+  const box = document.getElementById("katalogStatusBox");
+  if (!box) return;
+  box.innerHTML = ["3", "6", "7"].map((s) => {
+    const uList = katalog[s] || [];
+    const cSay = uList.reduce((acc, u) => acc + (u.ciktilar ? u.ciktilar.length : 0), 0);
+    if (uList.length) {
+      return `<div class="katalog-row"><span><b>${s}. Sınıf</b></span><span class="k-ok">✓ ${uList.length} ünite, ${cSay} çıktı</span></div>`;
+    }
+    return `<div class="katalog-row"><span><b>${s}. Sınıf</b></span><span class="k-empty">Henüz yüklenmedi</span></div>`;
+  }).join("");
+}
+
+function syncKatalogDropdowns() {
+  // 1) Ders Gözlem Formu: Ünite ve Öğrenme Çıktısı açılır listeleri
+  const gzSinif = String(state.gozlem.ust.sinif || "3").replace(/\D/g, "") || "3";
+  const gzUniteler = katalog[gzSinif] || [];
+  const gzUniteSel = document.getElementById("gz_unite_sel");
+  const gzUniteInp = document.getElementById("gz_unite");
+  const gzCiktiSel = document.getElementById("gz_cikti_sel");
+  const gzCiktiInp = document.getElementById("gz_cikti_no");
+
+  if (gzUniteSel) {
+    gzUniteSel.innerHTML = "";
+    if (gzUniteler.length) {
+      gzUniteSel.add(new Option(`— ${gzSinif}. Sınıf ünitesi seçin —`, ""));
+      for (const u of gzUniteler) {
+        const lbl = window.TYMMKatalog.uniteBicimle(u);
+        gzUniteSel.add(new Option(lbl, lbl));
+      }
+      gzUniteSel.add(new Option("Diğer / Elle yaz...", "__CUSTOM__"));
+      const curU = (state.gozlem.ust.unite || "").trim();
+      const esU = _uniteEslestirKatalog(curU, gzUniteler);
+      if (esU) {
+        const lbl = window.TYMMKatalog.uniteBicimle(esU);
+        gzUniteSel.value = lbl;
+        if (curU !== lbl) state.gozlem.ust.unite = lbl;
+        gzUniteInp.classList.add("hidden");
+      } else if (curU) {
+        gzUniteSel.value = "__CUSTOM__";
+        gzUniteInp.classList.remove("hidden");
+      } else {
+        gzUniteSel.value = "";
+        gzUniteInp.classList.add("hidden");
+      }
+    } else {
+      gzUniteSel.add(new Option(`${gzSinif}. Sınıf listesi yok — elle yazın veya '+ Çıktıları Yükle'ye basın`, "__CUSTOM__"));
+      gzUniteSel.value = "__CUSTOM__";
+      gzUniteInp.classList.remove("hidden");
+    }
+  }
+
+  if (gzCiktiSel) {
+    gzCiktiSel.innerHTML = "";
+    const seciliU = _uniteEslestirKatalog(state.gozlem.ust.unite, gzUniteler);
+    const ciktiHavuzu = seciliU && seciliU.ciktilar && seciliU.ciktilar.length
+      ? seciliU.ciktilar
+      : gzUniteler.flatMap((u) => u.ciktilar || []);
+
+    if (ciktiHavuzu.length) {
+      gzCiktiSel.add(new Option("— Öğrenme çıktısı seçin —", ""));
+      for (const c of ciktiHavuzu) gzCiktiSel.add(new Option(c, c));
+      gzCiktiSel.add(new Option("Diğer / Elle yaz...", "__CUSTOM__"));
+      const curC = (state.gozlem.ust.cikti_no || "").trim();
+      const esC = _ciktiEslestirListe(curC, ciktiHavuzu);
+      if (esC) {
+        gzCiktiSel.value = esC;
+        if (curC !== esC) state.gozlem.ust.cikti_no = esC;
+        gzCiktiInp.classList.add("hidden");
+      } else if (curC) {
+        gzCiktiSel.value = "__CUSTOM__";
+        gzCiktiInp.classList.remove("hidden");
+      } else {
+        gzCiktiSel.value = "";
+        gzCiktiInp.classList.add("hidden");
+      }
+    } else {
+      gzCiktiSel.add(new Option(`${gzSinif}. Sınıf çıktısı yok — elle yazın veya '+ Çıktıları Yükle'ye basın`, "__CUSTOM__"));
+      gzCiktiSel.value = "__CUSTOM__";
+      gzCiktiInp.classList.remove("hidden");
+    }
+  }
+
+  // 2) Ünite Sonu Görüşme Formu: Ünite açılır listesi
+  const grSinif = String(state.gorusme.ust.sinif || "3").replace(/\D/g, "") || "3";
+  const grUniteler = katalog[grSinif] || [];
+  const grUniteSel = document.getElementById("gr_unite_sel");
+  const grUniteInp = document.getElementById("gr_unite");
+  if (grUniteSel) {
+    grUniteSel.innerHTML = "";
+    if (grUniteler.length) {
+      grUniteSel.add(new Option(`— ${grSinif}. Sınıf ünitesi seçin —`, ""));
+      for (const u of grUniteler) {
+        const lbl = window.TYMMKatalog.uniteBicimle(u);
+        grUniteSel.add(new Option(lbl, lbl));
+      }
+      grUniteSel.add(new Option("Diğer / Elle yaz...", "__CUSTOM__"));
+      const curGrU = (state.gorusme.ust.unite || "").trim();
+      const esGrU = _uniteEslestirKatalog(curGrU, grUniteler);
+      if (esGrU) {
+        const lbl = window.TYMMKatalog.uniteBicimle(esGrU);
+        grUniteSel.value = lbl;
+        if (curGrU !== lbl) state.gorusme.ust.unite = lbl;
+        grUniteInp.classList.add("hidden");
+      } else if (curGrU) {
+        grUniteSel.value = "__CUSTOM__";
+        grUniteInp.classList.remove("hidden");
+      } else {
+        grUniteSel.value = "";
+        grUniteInp.classList.add("hidden");
+      }
+    } else {
+      grUniteSel.add(new Option(`${grSinif}. Sınıf listesi yok — elle yazın veya '+ Çıktıları Yükle'ye basın`, "__CUSTOM__"));
+      grUniteSel.value = "__CUSTOM__";
+      grUniteInp.classList.remove("hidden");
+    }
+  }
+  renderKatalogStatus();
+}
+
 function syncUI() {
+  syncKatalogDropdowns();
   const gzFields = ["gozlemci","okul_adi","ogretmen_adi","unite","cikti_no","tarih_bas","tarih_bit","ders_saati","ayrilan_saat"];
   for (const k of gzFields) {
     const el = document.getElementById("gz_" + k);
@@ -487,6 +636,133 @@ function switchTab(tab) {
 function bindEvents() {
   document.querySelectorAll(".tab-btn").forEach((b) => {
     b.addEventListener("click", () => switchTab(b.dataset.tab));
+  });
+
+  // Ders gözlem ünite ve öğrenme çıktısı açılır listeleri
+  document.getElementById("gz_unite_sel").addEventListener("change", (e) => {
+    const val = e.target.value;
+    const inp = document.getElementById("gz_unite");
+    if (val === "__CUSTOM__") {
+      inp.classList.remove("hidden");
+      inp.focus();
+      return;
+    }
+    inp.classList.add("hidden");
+    state.gozlem.ust.unite = val;
+    inp.value = val;
+    // Seçili ünite değiştiğinde çıktı yeni üniteye ait değilse sıfırla (tek çıktı varsa otomatik seç!)
+    const gzSinif = String(state.gozlem.ust.sinif || "3").replace(/\D/g, "") || "3";
+    const esU = _uniteEslestirKatalog(val, katalog[gzSinif] || []);
+    if (esU && esU.ciktilar && esU.ciktilar.length === 1) {
+      state.gozlem.ust.cikti_no = esU.ciktilar[0];
+    } else if (esU && esU.ciktilar && state.gozlem.ust.cikti_no && !_ciktiEslestirListe(state.gozlem.ust.cikti_no, esU.ciktilar)) {
+      state.gozlem.ust.cikti_no = "";
+    }
+    saveDraft();
+    syncUI();
+  });
+
+  document.getElementById("gz_cikti_sel").addEventListener("change", (e) => {
+    const val = e.target.value;
+    const inp = document.getElementById("gz_cikti_no");
+    if (val === "__CUSTOM__") {
+      inp.classList.remove("hidden");
+      inp.focus();
+      return;
+    }
+    inp.classList.add("hidden");
+    state.gozlem.ust.cikti_no = val;
+    inp.value = val;
+    // Çıktı seçilince ilgili üniteyi otomatik eşle
+    const gzSinif = String(state.gozlem.ust.sinif || "3").replace(/\D/g, "") || "3";
+    const uniteler = katalog[gzSinif] || [];
+    const hitU = uniteler.find((u) => (u.ciktilar || []).includes(val));
+    if (hitU) {
+      const lbl = window.TYMMKatalog.uniteBicimle(hitU);
+      state.gozlem.ust.unite = lbl;
+    }
+    saveDraft();
+    syncUI();
+  });
+
+  document.getElementById("gr_unite_sel").addEventListener("change", (e) => {
+    const val = e.target.value;
+    const inp = document.getElementById("gr_unite");
+    if (val === "__CUSTOM__") {
+      inp.classList.remove("hidden");
+      inp.focus();
+      return;
+    }
+    inp.classList.add("hidden");
+    state.gorusme.ust.unite = val;
+    inp.value = val;
+    saveDraft();
+  });
+
+  // Öğrenme çıktıları yükleme modalı
+  const katalogModal = document.getElementById("katalogModal");
+  const katalogFileInput = document.getElementById("katalogFileInput");
+  const openKatalogModal = () => {
+    renderKatalogStatus();
+    katalogModal.classList.remove("hidden");
+  };
+  document.getElementById("btnKatalogGz").addEventListener("click", openKatalogModal);
+  document.getElementById("btnKatalogGr").addEventListener("click", openKatalogModal);
+  document.getElementById("btnCloseKatalog").addEventListener("click", () => katalogModal.classList.add("hidden"));
+  katalogModal.addEventListener("click", (e) => { if (e.target === katalogModal) katalogModal.classList.add("hidden"); });
+
+  document.getElementById("btnKatalogFilePick").addEventListener("click", () => {
+    katalogFileInput.value = "";
+    katalogFileInput.click();
+  });
+
+  katalogFileInput.addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const aktifSinif = aktifTab === "gorusme"
+        ? String(state.gorusme.ust.sinif || "").replace(/\D/g, "")
+        : String(state.gozlem.ust.sinif || "").replace(/\D/g, "");
+      const okunan = await window.TYMMKatalog.dosyadanKatalogOku(file, aktifSinif);
+      const { katalog: yeniK, ozet } = window.TYMMKatalog.katalogBirlestir(katalog, okunan);
+      if (!ozet.length) {
+        toast("Dosyada FB.X.Y.Z formatında öğrenme çıktısı veya ünite bulunamadı.");
+        return;
+      }
+      katalog = yeniK;
+      window.TYMMKatalog.saveCatalog(katalog);
+      syncUI();
+      toast("Yüklendi: " + ozet.join(" | "));
+    } catch (err) {
+      toast("Dosya okunamadı: " + (err.message || err));
+    }
+  });
+
+  document.getElementById("btnKatalogPasteImport").addEventListener("click", () => {
+    const ta = document.getElementById("katalogPasteText");
+    const raw = (ta.value || "").trim();
+    if (!raw) { toast("Önce tabloyu metin kutusuna yapıştırın."); return; }
+    const aktifSinif = aktifTab === "gorusme"
+      ? String(state.gorusme.ust.sinif || "").replace(/\D/g, "")
+      : String(state.gozlem.ust.sinif || "").replace(/\D/g, "");
+    const okunan = window.TYMMKatalog.metindenKatalogOku(raw, aktifSinif);
+    const { katalog: yeniK, ozet } = window.TYMMKatalog.katalogBirlestir(katalog, okunan);
+    if (!ozet.length) {
+      toast("Metinde FB.X.Y.Z formatında öğrenme çıktısı veya ünite bulunamadı.");
+      return;
+    }
+    katalog = yeniK;
+    window.TYMMKatalog.saveCatalog(katalog);
+    ta.value = "";
+    syncUI();
+    toast("Yüklendi: " + ozet.join(" | "));
+  });
+
+  document.getElementById("btnKatalogReset").addEventListener("click", () => {
+    if (!confirm("Yüklenen 6. ve 7. sınıf listeleri silinip 3. sınıf varsayılanına dönülsün mü?")) return;
+    katalog = window.TYMMKatalog.resetCatalog();
+    syncUI();
+    toast("Varsayılan 3. sınıf kataloğuna dönüldü.");
   });
 
   // Ders gözlem üst alanlar

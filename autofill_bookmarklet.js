@@ -36,6 +36,35 @@
     return "FB." + m[1] + ".";
   }
 
+  function formatUniteForGoogle(unite, sinif) {
+    const raw = String(unite || "").normalize("NFC").replace(/\s+/g, " ").trim();
+    if (!raw) return "";
+    const s = String(sinif || "").replace(/\D/g, "");
+    // Zaten "3.1 Bilimsel Keşif Yolculuğu" biçimindeyse koru
+    if (/^\d+\.\d+\s+\S/.test(raw)) return raw;
+    // "1. Ünite: Bilimsel Keşif Yolculuğu" veya "Ünite 1: ..." -> "3.1 Bilimsel Keşif Yolculuğu"
+    const m = raw.match(/^(?:(\d+)\s*\.?\s*ünite|ünite\s*(\d+))\s*[:\-–.]?\s*(.*)$/i);
+    if (m) {
+      const no = m[1] || m[2];
+      const ad = (m[3] || "").replace(/^[:\-–.\s]+/, "").trim();
+      if (s && no && ad) return `${s}.${no} ${ad}`;
+      if (s && no && global.TYMMKatalog) {
+        const cat = global.TYMMKatalog.loadCatalog();
+        const hit = (cat[s] || []).find((u) => String(u.no) === String(no));
+        if (hit && hit.ad) return `${s}.${hit.no} ${hit.ad}`;
+      }
+      return ad || raw;
+    }
+    // Yalnızca ad yazıldıysa ("Bilimsel Keşif Yolculuğu") katalogdan numarasını bul
+    if (s && global.TYMMKatalog) {
+      const cat = global.TYMMKatalog.loadCatalog();
+      const kLow = raw.replace(/I/g, "ı").replace(/İ/g, "i").toLowerCase();
+      const hit = (cat[s] || []).find((u) => u.ad && u.ad.replace(/I/g, "ı").replace(/İ/g, "i").toLowerCase() === kLow);
+      if (hit) return `${s}.${hit.no} ${hit.ad}`;
+    }
+    return raw;
+  }
+
   function buildPrefilledGoogleFormUrl(payload) {
     const sinif = String(payload.sinif || (payload.ust && payload.ust.sinif) || "3").replace(/\D/g, "") || "3";
     const map = GOOGLE_FORM_URLS[payload.form_turu] || GOOGLE_FORM_URLS["Ders Gözlem Formu"];
@@ -58,7 +87,7 @@
       add(773696205, u["Görüşme Yapılan Okul Adı"]);
       add(1336765479, u["Görüşme Yapılan Öğretmenin Adı Soyadı"]);
       add(620397786, sinif + ". Sınıf");
-      add(1594149790, u["Görüşme Yapılan Ünite Adı"]);
+      add(1594149790, formatUniteForGoogle(u["Görüşme Yapılan Ünite Adı"], sinif));
       add(1424048924, u["Görüşme Yapılan Öğretmenin Mesleki Kıdemi"]);
       add(1743806855, u["Okulun Bulunduğu Bölge"]);
       add(638286537, u["Görüşme yapılan okulun hizmet bölgesi"]);
@@ -80,7 +109,7 @@
       add(1071529484, u.okul_adi);
       add(1461529972, u.ogretmen_adi);
       add(466192531, sinif + ". Sınıf");
-      add(1598231150, u.unite);
+      add(1598231150, formatUniteForGoogle(u.unite, sinif));
       add(1243582902, normalizeCiktiForGoogle(u.cikti_no));
     }
     return base + "?" + params.toString();
@@ -154,6 +183,47 @@
         }
       }
       return enYakin(hedef, secenekler, 0.5);
+    }
+    function uniteParcala(s) {
+      var k = trK(s).replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+      var no = "", ad = k;
+      var m = k.match(/^(?:(\d+)\s*\.?\s*ünite|ünite\s*(\d+))\s*[:\-–.]?\s*(.*)$/);
+      if (m) { no = m[1] || m[2]; ad = (m[3] || "").trim(); }
+      else {
+        m = k.match(/^\d+\s*\.\s*(\d+)\.?\s*[:\-–]?\s*(.*)$/);
+        if (m) { no = m[1]; ad = (m[2] || "").trim(); }
+        else {
+          m = k.match(/^(\d+)\s*[:\-–.]\s*(.*)$/);
+          if (m) { no = m[1]; ad = (m[2] || "").trim(); }
+        }
+      }
+      ad = ad.replace(/^[:\-–.\s]+/, "").trim();
+      return { no: no, ad: ad, ham: k };
+    }
+    function uniteEsles(aranan, secenekler) {
+      if (!aranan || !secenekler || !secenekler.length) return null;
+      var i, ak = trK(aranan);
+      for (i = 0; i < secenekler.length; i++) {
+        if (trK(secenekler[i]) === ak) return secenekler[i];
+      }
+      var a = uniteParcala(aranan), best = null, bestSc = 0;
+      for (i = 0; i < secenekler.length; i++) {
+        var p = uniteParcala(secenekler[i]), sc = 0;
+        if (a.ad && p.ad) {
+          if (a.ad === p.ad) sc = 1.0;
+          else {
+            sc = sim(a.ad, p.ad);
+            if (a.ad.length >= 6 && p.ad.length >= 6 && (a.ad.indexOf(p.ad) !== -1 || p.ad.indexOf(a.ad) !== -1)) {
+              sc = Math.max(sc, 0.85);
+            }
+          }
+          if (a.no && p.no && a.no === p.no) sc = Math.min(1.0, sc + 0.06);
+        } else if (a.no && p.no && a.no === p.no) {
+          sc = 0.95;
+        }
+        if (sc > bestSc) { bestSc = sc; best = secenekler[i]; }
+      }
+      return bestSc >= 0.55 ? best : enYakin(aranan, secenekler, 0.5, { numarasiz: true });
     }
     function hizala(basliklar, sorular) {
       var n = basliklar.length, k = sorular.length, i, j;
@@ -335,7 +405,9 @@
               else if (sec.length) {
                 var mSec = bl.indexOf("okul türü") !== -1
                   ? okulTuruSec(val, sec)
-                  : (bl.indexOf("okul adı") !== -1 ? enYakin(val, sec, 0.45, { sonParca: true }) : enYakin(val, sec, 0.45));
+                  : (bl.indexOf("ünite") !== -1
+                    ? uniteEsles(val, sec)
+                    : (bl.indexOf("okul adı") !== -1 ? enYakin(val, sec, 0.45, { sonParca: true }) : enYakin(val, sec, 0.45)));
                 if (gfRadyo(li, mSec)) {
                   gfFilled++;
                   if (bl.indexOf("okul adı") !== -1 && mSec && mSec.indexOf(" - ") !== -1) bulunanIl = mSec.split(" - ")[0].trim();
@@ -387,7 +459,7 @@
           for (var si2 = 0; si2 < sec.length; si2++) { if (sec[si2].trim().indexOf(sinifG) === 0) { sMatch = sec[si2]; break; } }
           if (gfRadyo(li, sMatch)) gfFilled++;
         } else if (bl.indexOf("ünite adı") !== -1) {
-          if (gfRadyo(li, enYakin(uG.unite, sec, 0.45, { numarasiz: true }))) gfFilled++;
+          if (gfRadyo(li, uniteEsles(uG.unite, sec))) gfFilled++;
         } else if (bl.indexOf("çıktısı numarası") !== -1) {
           var dHedef = String(uG.cikti_no || "").replace(/\D/g, "");
           var cMatch = null;
@@ -559,7 +631,9 @@
           var val2 = ust[bestK2];
           if (val2) {
             if (sec.length) {
-              var m2 = b.indexOf("okul türü") !== -1 ? okulTuruSec(val2, sec) : enYakin(val2, sec, 0.45);
+              var m2 = b.indexOf("okul türü") !== -1
+                ? okulTuruSec(val2, sec)
+                : (b.indexOf("ünite") !== -1 ? uniteEsles(val2, sec) : enYakin(val2, sec, 0.45));
               if (mebRadyo(bl, m2)) filled++;
             } else { if (mebYaz(bl, val2)) filled++; }
           }
@@ -624,7 +698,8 @@
         } else if (/öğretmen(in)?(\s+adı)?[^a-zçğıöşü]*$/.test(gb) && !gsec.length) {
           if (mebYaz(gbl, u.ogretmen_adi)) filled++;
         } else if (gb.indexOf("ünite adı") !== -1) {
-          if (mebYaz(gbl, u.unite)) filled++;
+          if (gsec.length) { if (mebRadyo(gbl, uniteEsles(u.unite, gsec))) filled++; }
+          else if (mebYaz(gbl, u.unite)) filled++;
         } else if (gb.indexOf("çıktısı numarası") !== -1) {
           if (mebYaz(gbl, u.cikti_no)) filled++;
         } else if (gb.indexOf("tarih") !== -1) {

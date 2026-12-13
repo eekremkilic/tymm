@@ -41,7 +41,7 @@
       <div class="card">
         <div class="card-title">
           <span>a. Araştırmacı Öğretmen Bilgileri</span>
-          <span style="font-size:0.75rem;color:#64748b;font-weight:500">Otomatik kaydedilir</span>
+          <button type="button" class="btn-mini-katalog" id="btnKatalogGz">+ Çıktıları Yükle</button>
         </div>
         <div class="grid-2">
           <div class="field">
@@ -66,11 +66,13 @@
           </div>
           <div class="field">
             <label class="lbl">4. Gözlem Yaptığınız Ünite Adı</label>
-            <input type="text" id="gz_unite" placeholder="Ör: BİLİMSEL KEŞİF YOLCULUĞU">
+            <select id="gz_unite_sel"></select>
+            <input type="text" id="gz_unite" class="sub-input hidden" placeholder="Ör: 1. Ünite: Bilimsel Keşif Yolculuğu">
           </div>
           <div class="field">
             <label class="lbl">5. Öğrenme Çıktısı Numarası</label>
-            <input type="text" id="gz_cikti_no" placeholder="Ör: 3.1.2">
+            <select id="gz_cikti_sel"></select>
+            <input type="text" id="gz_cikti_no" class="sub-input hidden" placeholder="Ör: FB.3.1.2.">
           </div>
           <div class="field">
             <label class="lbl">6a. Gözlem Başlangıç Tarihi</label>
@@ -166,7 +168,10 @@
     <!-- ===================== ÜNİTE SONU GÖRÜŞME FORMU ===================== -->
     <section id="tab-gorusme" class="hidden">
       <div class="card">
-        <div class="card-title"><span>Görüşme Üst Bilgileri</span></div>
+        <div class="card-title">
+          <span>Görüşme Üst Bilgileri</span>
+          <button type="button" class="btn-mini-katalog" id="btnKatalogGr">+ Çıktıları Yükle</button>
+        </div>
         <div class="grid-2">
           <div class="field">
             <label class="lbl">Görüşme Tarihi</label>
@@ -206,7 +211,8 @@
           </div>
           <div class="field">
             <label class="lbl">Görüşme Yapılan Ünite Adı</label>
-            <input type="text" id="gr_unite" placeholder="Ör: 3.2 Canlılar Dünyasına Yolculuk">
+            <select id="gr_unite_sel"></select>
+            <input type="text" id="gr_unite" class="sub-input hidden" placeholder="Ör: 2. Ünite: Canlılar Dünyasına Yolculuk">
           </div>
           <div class="field">
             <label class="lbl">Öğretmenin Mesleki Kıdemi</label>
@@ -340,7 +346,31 @@
     </div>
   </div>
 
+  <div class="ios-modal-bg hidden" id="katalogModal">
+    <div class="ios-modal" style="max-height:88vh;overflow-y:auto">
+      <h3>Öğrenme Çıktılarını Yükle (3., 6., 7. Sınıf)</h3>
+      <p style="font-size:0.84rem;color:#475569;margin:0 0 10px">
+        3. sınıf üniteleri ve öğrenme çıktıları hazır yüklüdür. 6. ve 7. sınıfların Word (<code>.docx</code>) veya metin dosyasını 1 kez yüklemeniz yeterlidir; bu cihazda saklanır.
+      </p>
+      <div id="katalogStatusBox" class="katalog-status"></div>
+      <div style="margin:10px 0">
+        <input type="file" id="katalogFileInput" accept=".docx,.txt,.md,.csv,.tsv,.json" class="hidden">
+        <button type="button" class="btn btn-primary" style="width:100%" id="btnKatalogFilePick">Word (.docx) veya Dosya Seç</button>
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label class="lbl">Veya tabloyu kopyalayıp yapıştırın (isteğe bağlı):</label>
+        <textarea id="katalogPasteText" style="min-height:84px;font-size:0.82rem" placeholder="6. SINIF GÖZLEM YAPILACAK ÖĞRENME ÇIKTILARI tablosunu buraya yapıştırabilirsiniz..."></textarea>
+        <button type="button" class="btn" id="btnKatalogPasteImport" style="width:100%;margin-top:6px;background:#0f766e;color:#fff">Yapıştırılan Metinden Yükle</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button type="button" class="btn btn-ghost" style="flex:1" id="btnKatalogReset">Varsayılana Dön</button>
+        <button type="button" class="btn btn-ghost" style="flex:1" id="btnCloseKatalog">Kapat</button>
+      </div>
+    </div>
+  </div>
+
 <script src="./data.js"></script>
+<script src="./katalog_loader.js"></script>
 <script src="./docx_builder.js"></script>
 <script src="./autofill_bookmarklet.js"></script>
 <script src="./app.js"></script>

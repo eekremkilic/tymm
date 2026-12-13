@@ -56,6 +56,21 @@ const HIZLI_ACIKLAMALAR = [
   "Programa uygun şekilde yürütüldü"
 ];
 
+const VARSAYILAN_KATALOG = {
+  "3": [
+    { no: 1, ad: "Bilimsel Keşif Yolculuğu", ciktilar: ["FB.3.1.2."] },
+    { no: 2, ad: "Canlılar Dünyasına Yolculuk", ciktilar: ["FB.3.2.2.", "FB.3.2.3."] },
+    { no: 3, ad: "Yer Bilimciler İş Başında", ciktilar: ["FB.3.3.2."] },
+    { no: 4, ad: "Maddeyi Tanıyalım, Karıştırıp Ayıralım", ciktilar: ["FB.3.4.2.", "FB.3.4.3."] },
+    { no: 5, ad: "Hareketi Keşfediyorum", ciktilar: ["FB.3.5.1.", "FB.3.5.2."] },
+    { no: 6, ad: "Yaşamımızı Kolaylaştıran Elektrik", ciktilar: ["FB.3.6.2.", "FB.3.6.3."] },
+    { no: 7, ad: "Toprağı Tanıyorum, Tarımı Keşfediyorum", ciktilar: ["FB.3.7.1."] },
+    { no: 8, ad: "Canlıların Yaşam Alanlarına Yolculuk", ciktilar: ["FB.3.8.1.", "FB.3.8.2."] }
+  ],
+  "6": [],
+  "7": []
+};
+
 const GORUSME_BOLUMLERI = [
   {
     baslik: "BÖLÜM 1: SÜRE İLE İLGİLİ",
